@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talleres CORMUDEP · Calama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#EAF4F3;
+    --sky-deep:#DCEEEC;
+    --white:#FFFFFF;
+    --teal:#1E6B65;
+    --teal-dark:#134F4B;
+    --coral:#FF7A59;
+    --sun:#FFC857;
+    --ink:#20302E;
+    --ink-soft:#5C6E6B;
+    --ok-bg:#E4F3E7;
+    --ok-text:#2C7A47;
+    --bad-bg:#FDE7E2;
+    --bad-text:#C24A34;
+    --warn-bg:#FFF3DA;
+    --warn-text:#96701A;
+    --line:#D8E6E4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(255,200,87,0.16), transparent 45%),
+      radial-gradient(ellipse at 100% 10%, rgba(30,107,101,0.10), transparent 45%),
+      var(--sky);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .topbar{
+    padding:26px 32px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand-badge{
+    width:52px; height:52px;
+    border-radius:16px;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    flex-shrink:0;
+    box-shadow:0 4px 14px rgba(30,107,101,0.25);
+  }
+  .brand-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:26px;
+    line-height:1.05;
+    color:var(--teal-dark);
+  }
+  .brand-sub{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .status-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:100px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    box-shadow:0 2px 8px rgba(20,60,55,0.05);
+  }
+  .status-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--ok-text);
+    animation:pulse-dot 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse-dot{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  .layout{
+    flex:1;
+    display:grid;
+    grid-template-columns:1fr 1.2fr;
+    gap:20px;
+    padding:0 24px 24px;
+    min-height:0;
+  }
+  @media (max-width: 900px){
+    html, body{ height:auto; }
+    body{ min-height:100vh; }
+
+    .topbar{ padding:18px 16px 14px; }
+    .brand-badge{ width:44px; height:44px; font-size:21px; border-radius:13px; }
+    .brand-title{ font-size:21px; }
+    .brand-sub{ font-size:12px; }
+    .status-chip{ font-size:11.5px; padding:6px 11px; }
+
+    .layout{
+      grid-template-columns:1fr;
+      padding:0 14px 24px;
+      gap:14px;
+      min-height:0;
+    }
+
+    .chat-panel{
+      height:min(72vh, 560px);
+      min-height:380px;
+    }
+    .chat-intro{ padding:16px 16px 12px; }
+    .chat-intro h2{ font-size:17px; }
+    .chat-scroll{ padding:16px; }
+    .msg{ max-width:90%; font-size:14px; padding:11px 14px; }
+    .chat-input-row{ padding:12px 14px; }
+    .chat-input-row input{ font-size:16px; padding:12px 15px; } /* 16px avoids iOS auto-zoom on focus */
+
+    .quick-row{
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:0 14px 12px;
+      scrollbar-width:none;
+    }
+    .quick-row::-webkit-scrollbar{ display:none; }
+    .quick-chip{ white-space:nowrap; flex-shrink:0; }
+
+    .data-panel{
+      overflow-y:visible;
+      min-height:0;
+      padding:18px 16px;
+    }
+    .data-title{ font-size:18px; }
+    .summary-banner{ padding:12px 16px; }
+    .summary-banner .big{ font-size:22px; }
+    .filter-row{ overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+    .filter-chip{ white-space:nowrap; flex-shrink:0; }
+
+    .taller-card{ padding:12px 13px; gap:11px; }
+    .taller-emoji{ width:38px; height:38px; font-size:22px; }
+    .taller-name{ font-size:14.5px; }
+    .taller-meta{ font-size:12px; }
+  }
+
+  @media (max-width: 400px){
+    .brand-sub{ display:none; }
+    .msg{ max-width:94%; }
+  }
+
+  .chat-panel{
+    background:var(--white);
+    border-radius:22px;
+    box-shadow:0 8px 28px rgba(20,60,55,0.08);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .chat-intro{
+    padding:20px 22px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .chat-intro h2{
+    font-family:'Baloo 2', sans-serif;
+    font-size:19px;
+    font-weight:700;
+    color:var(--teal-dark);
+  }
+  .chat-intro p{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+  .chat-scroll{
+    flex:1;
+    overflow-y:auto;
+    padding:20px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .msg{
+    max-width:86%;
+    padding:13px 16px;
+    border-radius:18px;
+    font-size:14.5px;
+    line-height:1.55;
+    animation:rise 0.25s ease;
+    white-space:pre-wrap;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .msg.user{
+    align-self:flex-end;
+    background:var(--teal);
+    color:#fff;
+    border-bottom-right-radius:4px;
+  }
+  .msg.bot{
+    align-self:flex-start;
+    background:var(--sky-deep);
+    color:var(--ink);
+    border-bottom-left-radius:4px;
+  }
+  .msg.bot.fallback{
+    background:var(--warn-bg);
+  }
+  .msg.system{
+    align-self:center;
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:12px;
+    text-align:center;
+    max-width:92%;
+    padding:6px 10px;
+  }
+  .typing{
+    align-self:flex-start;
+    display:flex;
+    gap:5px;
+    padding:14px 18px;
+    background:var(--sky-deep);
+    border-radius:18px;
+    border-bottom-left-radius:4px;
+    width:fit-content;
+  }
+  .typing span{
+    width:7px;height:7px;border-radius:50%;background:var(--teal);
+    animation:blink 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:0.15s;}
+  .typing span:nth-child(3){animation-delay:0.3s;}
+  @keyframes blink{ 0%,80%,100%{opacity:0.25;} 40%{opacity:1;} }
+
+  .chat-input-row{
+    border-top:1px solid var(--line);
+    padding:16px 18px;
+    display:flex;
+    gap:10px;
+  }
+  .chat-input-row input{
+    flex:1;
+    background:var(--sky);
+    border:2px solid transparent;
+    color:var(--ink);
+    padding:13px 16px;
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    border-radius:100px;
+    outline:none;
+  }
+  .chat-input-row input:focus{border-color:var(--teal);}
+  .chat-input-row button{
+    background:var(--coral);
+    color:#fff;
+    border:none;
+    width:48px; height:48px;
+    font-size:18px;
+    border-radius:50%;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:transform 0.12s ease, background 0.12s ease;
+  }
+  .chat-input-row button:hover{background:#ff6640;}
+  .chat-input-row button:active{transform:scale(0.94);}
+  .chat-input-row button:disabled{opacity:0.4; cursor:not-allowed;}
+
+  .quick-row{
+    padding:0 18px 14px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .quick-chip{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--teal-dark);
+    border:1.5px solid var(--line);
+    padding:8px 14px;
+    border-radius:100px;
+    cursor:pointer;
+    background:var(--sky);
+  }
+  .quick-chip:hover{border-color:var(--teal); background:var(--sky-deep);}
+
+  .data-panel{
+    background:var(--white);
+    border-radius:22px;
+    box-shadow:0 8px 28px rgba(20,60,55,0.08);
+    padding:22px;
+    overflow-y:auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .data-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .data-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    color:var(--teal-dark);
+  }
+  .data-sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .icon-btn{
+    background:var(--sky);
+    border:1px solid var(--line);
+    color:var(--teal-dark);
+    width:38px; height:38px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .icon-btn:hover{background:var(--sky-deep);}
+
+  .summary-banner{
+    background:linear-gradient(120deg, var(--teal), var(--teal-dark));
+    color:#fff;
+    border-radius:16px;
+    padding:14px 18px;
+    margin:14px 0 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .summary-banner .big{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:26px;
+    line-height:1;
+  }
+  .summary-banner .label{
+    font-size:12px;
+    opacity:0.85;
+    margin-top:2px;
+  }
+  .summary-pills{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .summary-pill{
+    background:rgba(255,255,255,0.16);
+    padding:6px 12px;
+    border-radius:100px;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  .config-toggle{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--teal-dark);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+    padding:0;
+    margin-bottom:12px;
+    text-align:left;
+    align-self:flex-start;
+  }
+  .config-box{
+    display:none;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:16px;
+    background:var(--sky);
+  }
+  .config-box.open{display:block;}
+  .config-box label{
+    display:block;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:6px;
+  }
+  .config-row{
+    display:flex;
+    gap:8px;
+  }
+  .config-row input{
+    flex:1;
+    background:var(--white);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:9px 12px;
+    font-size:12px;
+    border-radius:10px;
+    outline:none;
+  }
+  .config-row button{
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    padding:0 16px;
+    font-size:12.5px;
+    font-weight:600;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .config-hint{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  .filter-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .filter-chip{
+    font-size:12px;
+    font-weight:600;
+    padding:7px 13px;
+    border-radius:100px;
+    border:1.5px solid var(--line);
+    background:var(--white);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .filter-chip.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+
+  .cards-grid{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .taller-card{
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:14px 16px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .taller-card.highlight{
+    border-color:var(--sun);
+    background:#FFFBF0;
+  }
+  .taller-emoji{
+    font-size:26px;
+    flex-shrink:0;
+    width:44px; height:44px;
+    background:var(--sky);
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .taller-info{ flex:1; min-width:0; }
+  .taller-name{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:15.5px;
+    color:var(--ink);
+  }
+  .taller-meta{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    line-height:1.5;
+  }
+  .taller-meta b{ color:var(--ink); font-weight:600; }
+  .status-pill{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:100px;
+    font-size:11px;
+    font-weight:700;
+    margin-top:6px;
+  }
+  .status-pill.confirmado{background:var(--ok-bg); color:var(--ok-text);}
+  .status-pill.cancelado{background:var(--bad-bg); color:var(--bad-text);}
+  .status-pill.revision{background:var(--warn-bg); color:var(--warn-text);}
+
+  .info-banner{
+    background:var(--ok-bg);
+    color:var(--ok-text);
+    border-radius:12px;
+    padding:10px 14px;
+    font-size:12.5px;
+    font-weight:600;
+    margin-bottom:16px;
+  }
+
+  .taller-note{
+    font-size:11.5px;
+    color:var(--warn-text);
+    background:var(--warn-bg);
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:100px;
+    margin-top:6px;
+    margin-left:6px;
+    font-weight:600;
+  }
+
+    text-align:center;
+    padding:30px 10px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+  }
+
+  .footnote{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+    font-size:11.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-badge">🏅</div>
+    <div>
+      <div class="brand-title">Talleres CORMUDEP</div>
+      <div class="brand-sub">Deporte y recreación para Calama</div>
+    </div>
+  </div>
+  <div class="status-chip"><span class="status-dot"></span><span id="statusChipText">Conectando...</span></div>
+</div>
+
+<div class="layout">
+
+  <div class="chat-panel">
+    <div class="chat-intro">
+      <h2>👋 ¡Hola! Encuentra tu taller</h2>
+      <p>Pregúntame por día, actividad, lugar o monitor/a — te ayudo a encontrar lo que buscas.</p>
+    </div>
+    <div class="chat-scroll" id="chatScroll"></div>
+    <div class="quick-row" id="quickRow">
+      <button class="quick-chip" data-q="¿Qué talleres hay los martes?">📅 Los martes</button>
+      <button class="quick-chip" data-q="¿Hay zumba en Villa Chuquicamata?">💃 Zumba cerca de mí</button>
+      <button class="quick-chip" data-q="¿Qué talleres de yoga o relajación hay?">🧘 Yoga y relajación</button>
+      <button class="quick-chip" data-q="¿Qué talleres hay para adultos mayores?">🌻 Adultos mayores</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Escribe tu pregunta aquí..." />
+      <button id="sendBtn" title="Enviar">➤</button>
+    </div>
+  </div>
+
+  <div class="data-panel">
+    <div class="data-head">
+      <div>
+        <div class="data-title">Directorio de talleres</div>
+        <div class="data-sub" id="dataSub">Cargando...</div>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="Actualizar">↻</button>
+    </div>
+
+    <div class="summary-banner">
+      <div>
+        <div class="big" id="totalCount">–</div>
+        <div class="label">talleres disponibles</div>
+      </div>
+      <div class="summary-pills">
+        <span class="summary-pill" id="confirmadosPill">– confirmados</span>
+        <span class="summary-pill" id="revisionPill">– en revisión</span>
+      </div>
+    </div>
+
+    <div class="info-banner">🎉 Todos los talleres son <b>gratuitos</b> para la comunidad</div>
+
+
+    <div class="filter-row" id="filterRow">
+      <button class="filter-chip active" data-filter="todos">Todos</button>
+      <button class="filter-chip" data-filter="confirmado">✅ Confirmados</button>
+      <button class="filter-chip" data-filter="revision">🕓 En revisión</button>
+      <button class="filter-chip" data-filter="cancelado">Cancelados</button>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="footnote">
+      Este directorio se actualiza automáticamente desde la planilla oficial de CORMUDEP. Si algo no coincide con la información más reciente, consulta directamente con la corporación.
+    </div>
+  </div>
+
+</div>
+
+<script>
+let TALLERES = [
+  {act:"Zumba", lugar:"Sede vecinal (ejemplo)", dia:"Lunes y Miércoles", horario:"18:00 - 19:00 hrs", monitor:"Monitor/a ejemplo", estado:"Confirmado"},
+  {act:"Yoga", lugar:"Polideportivo (ejemplo)", dia:"Martes y Jueves", horario:"17:30 - 18:30 hrs", monitor:"Monitor/a ejemplo", estado:"Confirmado"},
+  {act:"Tai chi", lugar:"Parque (ejemplo)", dia:"Viernes", horario:"09:00 - 10:00 hrs", monitor:"Monitor/a ejemplo", estado:"Revisión"},
+];
+
+let lastMatchedIndices = [];
+let activeStatusFilter = "todos";
+
+function stripAccents(s){
+  return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function norm(s){ return stripAccents((s||'').toLowerCase()); }
+
+function statusClass(estado){
+  const n = norm(estado);
+  if(n.includes('confirmad')) return 'confirmado';
+  if(n.includes('cancelad')) return 'cancelado';
+  if(n.includes('revis')) return 'revision';
+  return '';
+}
+
+function getEmoji(act){
+  const a = norm(act);
+  if(a.includes('zumba') || a.includes('baile') || a.includes('salsa') || a.includes('cueca') || a.includes('dance')) return '💃';
+  if(a.includes('yoga')) return '🧘';
+  if(a.includes('tai chi') || a.includes('chi kung')) return '🌿';
+  if(a.includes('pilates')) return '🤸';
+  if(a.includes('defensa') || a.includes('box')) return '🥊';
+  if(a.includes('running')) return '🏃';
+  if(a.includes('acondicionamiento') || a.includes('fitfolk') || a.includes('step') || a.includes('trx') || a.includes('power jump') || a.includes('body pump') || a.includes('body combat') || a.includes('funcional')) return '💪';
+  return '⭐';
+}
+
+function renderStatusChip(text, ok){
+  document.getElementById('statusChipText').textContent = text;
+  document.querySelector('.status-dot').style.background = ok ? 'var(--ok-text)' : 'var(--warn-text)';
+}
+
+function renderSummary(){
+  const total = TALLERES.length;
+  const confirmados = TALLERES.filter(t => statusClass(t.estado) === 'confirmado').length;
+  const revision = TALLERES.filter(t => statusClass(t.estado) === 'revision').length;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('confirmadosPill').textContent = `${confirmados} confirmados`;
+  document.getElementById('revisionPill').textContent = `${revision} en revisión`;
+}
+
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = "";
+
+  const visible = TALLERES
+    .map((t, i) => ({t, i}))
+    .filter(({t}) => activeStatusFilter === 'todos' || statusClass(t.estado) === activeStatusFilter);
+
+  if(visible.length === 0){
+    grid.innerHTML = `<div class="empty-state">No hay talleres que coincidan con este filtro.</div>`;
+    return;
+  }
+
+  visible.forEach(({t, i}) => {
+    const card = document.createElement('div');
+    card.className = 'taller-card' + (lastMatchedIndices.includes(i) ? ' highlight' : '');
+    const cls = statusClass(t.estado);
+    const isPowerJump = norm(t.act).includes('power jump');
+    card.innerHTML = `
+      <div class="taller-emoji">${getEmoji(t.act)}</div>
+      <div class="taller-info">
+        <div class="taller-name">${t.act}</div>
+        <div class="taller-meta">📍 <b>${t.lugar || 'Ubicación no especificada'}</b></div>
+        <div class="taller-meta">📅 ${t.dia || '—'} · 🕒 ${t.horario || '—'}</div>
+        <div class="taller-meta">🙋 ${t.monitor || 'Monitor/a por confirmar'}</div>
+        <span class="status-pill ${cls}">${t.estado}</span>
+        ${isPowerJump ? '<span class="taller-note">⚠️ Sujeto a disponibilidad de trampolines</span>' : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderAll(){
+  renderSummary();
+  renderCards();
+}
+
+renderAll();
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeStatusFilter = chip.getAttribute('data-filter');
+    renderCards();
+  });
+});
+
+
+
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(inQuotes){
+      if(c === '"'){
+        if(text[i+1] === '"'){ field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ row.push(field); field = ''; }
+      else if(c === '\n' || c === '\r'){
+        if(field !== '' || row.length){ row.push(field); rows.push(row); row = []; field = ''; }
+        if(c === '\r' && text[i+1] === '\n') i++;
+      } else field += c;
+    }
+  }
+  if(field !== '' || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(cell => cell.trim() !== ''));
+}
+
+function findHeaderIndex(headers, candidates){
+  for(let i=0; i<headers.length; i++){
+    const h = norm(headers[i]);
+    if(candidates.some(c => h.includes(c))) return i;
+  }
+  return -1;
+}
+
+function applyParsedRows(rows, sourceLabel){
+  if(!rows.length) throw new Error('Sin filas');
+  const headers = rows[0].map(h => (h||'').toString());
+  const idxAct = findHeaderIndex(headers, ['activ']);
+  const idxLugar = findHeaderIndex(headers, ['ubicac','lugar']);
+  const idxDia = findHeaderIndex(headers, ['dia']);
+  const idxHorario = findHeaderIndex(headers, ['horario']);
+  const idxMonitor = findHeaderIndex(headers, ['monitor']);
+  const idxEstado = findHeaderIndex(headers, ['estado']);
+
+  if(idxAct === -1) throw new Error('No se encontró columna "Actividad"');
+
+  const parsed = [];
+  for(let r = 1; r < rows.length; r++){
+    const row = rows[r];
+    const act = (row[idxAct] || '').toString().trim();
+    if(!act) continue;
+    parsed.push({
+      act,
+      lugar: idxLugar !== -1 ? (row[idxLugar]||'').toString().trim() : '',
+      dia: idxDia !== -1 ? (row[idxDia]||'').toString().trim() : '',
+      horario: idxHorario !== -1 ? (row[idxHorario]||'').toString().trim() : '',
+      monitor: idxMonitor !== -1 ? (row[idxMonitor]||'').toString().trim() : '',
+      estado: idxEstado !== -1 ? (row[idxEstado]||'').toString().trim() : 'Sin estado',
+    });
+  }
+
+  TALLERES = parsed;
+  lastMatchedIndices = [];
+  renderAll();
+}
+
+let SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqLJSg8FY-iKLso2sGEn_a-zKziBOeQcrMvdqwbOLY_0yZHIa4vAfAxYHg6IjPvhCv9ykcwYiDTESm/pub?output=csv";
+let SHEET_CSV_URL_FALLBACK = "https://docs.google.com/spreadsheets/d/1zFSl5_tMVndgCEosIdxmKwifRbrqnpmjAYpA5MN94P0/export?format=csv&gid=2032763663";
+
+const dataSub = document.getElementById('dataSub');
+const refreshBtn = document.getElementById('refreshBtn');
+
+async function tryFetchCSV(url){
+  const res = await fetch(url, { cache: 'no-store' });
+  if(!res.ok) throw new Error('HTTP ' + res.status + ' al pedir el link');
+  const text = await res.text();
+  if(text.trim().startsWith('<')) throw new Error('El link devolvió HTML en vez de CSV');
+  return text;
+}
+
+async function loadFromSheet(url, { silent } = {}){
+  const primary = url || SHEET_CSV_URL;
+  refreshBtn.disabled = true;
+  dataSub.textContent = "Cargando datos...";
+  renderStatusChip('Conectando...', false);
+
+  const attempts = [];
+  if(primary) attempts.push(primary);
+  if(SHEET_CSV_URL_FALLBACK && SHEET_CSV_URL_FALLBACK !== primary) attempts.push(SHEET_CSV_URL_FALLBACK);
+
+  let lastError = null;
+  for(const attemptUrl of attempts){
+    try{
+      const text = await tryFetchCSV(attemptUrl);
+      const rows = parseCSV(text);
+      applyParsedRows(rows, attemptUrl);
+      dataSub.textContent = `Actualizado ${new Date().toLocaleTimeString('es-CL')}`;
+      renderStatusChip('Datos en vivo', true);
+      if(!silent){
+        addMessage('bot', `¡Listo! Ya tengo ${TALLERES.length} talleres cargados. Pregúntame lo que necesites 😊`, false);
+      }
+      refreshBtn.disabled = false;
+      return;
+    } catch(err){
+      lastError = err;
+    }
+  }
+
+  dataSub.textContent = "Mostrando datos de ejemplo";
+  renderStatusChip('Sin conexión al Sheet', false);
+  if(!silent){
+    addMessage('bot', `No pude conectar con la planilla en línea (${lastError ? lastError.message : 'error desconocido'}). Por ahora estoy mostrando datos de ejemplo.`, false);
+  }
+  refreshBtn.disabled = false;
+}
+
+refreshBtn.addEventListener('click', () => loadFromSheet(SHEET_CSV_URL));
+
+loadFromSheet(SHEET_CSV_URL, { silent: true });
+
+const chatScroll = document.getElementById('chatScroll');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const quickRow = document.getElementById('quickRow');
+
+function addMessage(role, text, isFallback){
+  const div = document.createElement('div');
+  div.className = 'msg ' + role + (isFallback ? ' fallback' : '');
+  div.textContent = text;
+  chatScroll.appendChild(div);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+  return div;
+}
+
+function addTyping(){
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatScroll.appendChild(div);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+function removeTyping(){
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+addMessage('system', 'Puedes preguntarme por día, actividad, lugar o monitor/a.');
+
+const WEEKDAYS = ["lunes","martes","miercoles","jueves","viernes","sabado","domingo"];
+
+function detectWeekday(q){ return WEEKDAYS.filter(d => q.includes(d)); }
+function detectStatus(q){
+  if(q.includes('cancelad')) return 'cancelado';
+  if(q.includes('revision')) return 'revision';
+  if(q.includes('confirmad')) return 'confirmado';
+  return null;
+}
+function detectMonitor(q){
+  return TALLERES.find(t => {
+    const nm = norm(t.monitor);
+    if(!nm) return false;
+    return nm.split(' ').filter(w => w.length > 2).some(w => q.includes(w));
+  });
+}
+function detectActivity(q){
+  const activities = [...new Set(TALLERES.map(t => t.act))];
+  return activities.find(a => q.includes(norm(a)) || norm(a).split(' ').filter(w=>w.length>3).some(w => q.includes(w)));
+}
+function detectLocationTokens(q){
+  const matched = new Set();
+  TALLERES.forEach(t => {
+    const words = norm(t.lugar).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+    words.forEach(w => { if(q.includes(w)) matched.add(w); });
+  });
+  return [...matched];
+}
+function isCountQuery(q){ return q.includes('cuantos') || q.includes('cuantas'); }
+function isCostQuery(q){
+  return q.includes('gratis') || q.includes('gratuit') || q.includes('cuesta') || q.includes('precio') || q.includes('valor') || q.includes('pagar') || q.includes('costo');
+}
+function isTrampolineQuery(q){
+  return q.includes('trampolin') || (q.includes('power jump') || (q.includes('power') && q.includes('jump')));
+}
+
+function localRuleBasedSearch(text){
+  const q = norm(text);
+
+  if(isCostQuery(q)){
+    return { answer: '🎉 Todos los talleres de CORMUDEP son gratuitos para la comunidad.', matchedIndices: [] };
+  }
+  if(isTrampolineQuery(q)){
+    const idx = TALLERES.map((t,i)=>({t,i})).filter(({t}) => norm(t.act).includes('power jump')).map(r=>r.i);
+    return { answer: 'El taller de Power Jump es el único que depende de la disponibilidad de trampolines, así que puede reprogramarse según eso. El resto de los talleres no tiene esa restricción.', matchedIndices: idx };
+  }
+
+  const weekdays = detectWeekday(q);
+  const status = detectStatus(q);
+  const monitorMatch = detectMonitor(q);
+  const activity = detectActivity(q);
+  const locTokens = detectLocationTokens(q);
+  const wantsCount = isCountQuery(q);
+
+  let results = TALLERES.map((t, i) => ({t, i}));
+  if(weekdays.length) results = results.filter(({t}) => weekdays.some(d => norm(t.dia).includes(d)));
+  if(status) results = results.filter(({t}) => statusClass(t.estado) === status);
+  if(monitorMatch) results = results.filter(({t}) => t.monitor === monitorMatch.monitor);
+  if(activity) results = results.filter(({t}) => t.act === activity);
+  if(locTokens.length) results = results.filter(({t}) => locTokens.some(tok => norm(t.lugar).includes(tok)));
+
+  const noFiltersDetected = !weekdays.length && !status && !monitorMatch && !activity && !locTokens.length;
+  const indices = results.map(r => r.i);
+
+  if(noFiltersDetected){
+    return { answer: 'No logré entender bien tu pregunta. Prueba con algo como "¿qué talleres hay los jueves?" o "¿hay pilates en el Polideportivo?" 🙂', matchedIndices: [] };
+  }
+  if(results.length === 0){
+    return { answer: `No encontré talleres que coincidan con eso. Prueba con otro día, lugar o actividad.`, matchedIndices: [] };
+  }
+  if(wantsCount){
+    return { answer: `Hay ${results.length} taller(es) que coinciden. Los resalté en el directorio →`, matchedIndices: indices };
+  }
+  const shown = results.slice(0, 6);
+  const lines = shown.map(({t}) => `• ${t.act} — ${t.lugar} (${t.dia}, ${t.horario})`);
+  const extra = results.length > 6 ? `\n(y ${results.length - 6} más, resaltados en el directorio →)` : '';
+  return { answer: `Encontré ${results.length} taller(es):\n${lines.join('\n')}${extra}`, matchedIndices: indices };
+}
+
+async function askAI(text){
+  const res = await fetch('/.netlify/functions/interpret', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: text, talleres: TALLERES })
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if(data.error) throw new Error(data.error);
+  return data;
+}
+
+async function handleSend(text){
+  if(!text || !text.trim()) return;
+  addMessage('user', text);
+  chatInput.value = "";
+  sendBtn.disabled = true;
+  quickRow.style.display = 'none';
+  addTyping();
+
+  let result;
+  let usedFallback = false;
+  try{
+    result = await askAI(text);
+  } catch(err){
+    result = localRuleBasedSearch(text);
+    usedFallback = true;
+  }
+
+  removeTyping();
+  lastMatchedIndices = result.matchedIndices || [];
+  renderCards();
+  addMessage('bot', result.answer, usedFallback);
+  sendBtn.disabled = false;
+}
+
+sendBtn.addEventListener('click', () => handleSend(chatInput.value));
+chatInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') handleSend(chatInput.value); });
+document.querySelectorAll('.quick-chip').forEach(chip => {
+  chip.addEventListener('click', () => handleSend(chip.getAttribute('data-q')));
+});
+</script>
+
+</body>
+</html>
